@@ -15,6 +15,17 @@
   box-sizing: border-box;
 }
 
+/* pdf.js sizes its pages and their layers with the box model of the browser, and a figure on a page goes back to the one of this page. */
+.pdfViewer,
+.pdfViewer * {
+  box-sizing: content-box;
+}
+
+.pdfViewer .figure,
+.pdfViewer .figure * {
+  box-sizing: border-box;
+}
+
 html,
 body {
   height: 100%;
@@ -365,15 +376,20 @@ input {
   padding: 12px 0 40px;
 }
 
+/* pdf.js counts a transparent border into the size of a page, so the border stays; the shadow lies on the drawn page inside it. */
 .pdfViewer .page {
-  margin: 12px auto;
-  border: 0;
+  margin: 4px auto;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.pdfViewer .page .canvasWrapper {
+  background: #ffffff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 14px 34px -16px rgba(15, 23, 42, 0.32);
 }
 
-.pdfViewer.removePageBorders .page,
 .pdfViewer .spread .page {
-  margin: 12px 6px;
+  margin: 4px 2px;
 }
 
 .print-frame {

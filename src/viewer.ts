@@ -3,7 +3,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { createBindingRuntime, createDataSource, type DataSource } from 'stickyflow/binding'
 import { connectInteraction, createViewer } from 'stickyflow/viewer'
 import { EMBED_NAME, HINT_LAYER, type EmbeddedFigure, type StickyflowEmbed } from './embed'
-import { readParameterControls, writeParameter } from './parameters'
+import { readParameterControls } from './parameters'
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href
 
@@ -39,7 +39,7 @@ function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Map<strin
   const stage = document.createElement('div')
   stage.className = 'figure-stage'
   host.append(stage)
-  let source = figure.sfl
+  const source = figure.sfl
   const resolveAsset = (asset: string) => files.get(figure.assets?.[asset] ?? '') ?? null
   // A 3D scene can be turned, zoomed and its objects moved, as in the Playground. A flat drawing stays where it is, so the page scrolls over it.
   const scene = /^\s*Scene\s+\w+\s*\{/m.test(source)
@@ -59,8 +59,14 @@ function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Map<strin
     connectInteraction(viewer, runtime)
   }
 
-  const controls = readParameterControls(source)
-  if (controls.length > 0) {
+  // Controls of its own for the parameters, unless the drawing has them in it already. They write the values to the record of the
+  // Parameters block, so the runtime makes the drawing again, at most once a frame.
+  const block = /^\s*Parameters\s+(\w+)\s*\{/m.exec(source)?.[1]
+  const inDrawing = block ? new RegExp(String.raw`<->\s*${block}\.`).test(source) : false
+  const controls = block && !inDrawing ? readParameterControls(source) : []
+  if (block && controls.length > 0) {
+    const values = createDataSource(Object.fromEntries(controls.map((control) => [control.key, control.value])))
+    runtime.registerSource(block, values)
     const panel = document.createElement('div')
     panel.className = 'figure-controls'
     for (const control of controls) {
@@ -78,8 +84,7 @@ function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Map<strin
       input.value = String(control.value)
       input.addEventListener('input', () => {
         value.textContent = input.value
-        source = writeParameter(source, control.key, Number(input.value))
-        viewer.update({ source })
+        values.set({ ...(values.get() as Record<string, number>), [control.key]: Number(input.value) })
       })
       row.append(name, value, input)
       panel.append(row)

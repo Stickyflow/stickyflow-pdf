@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "pdfjs-dist": "4.10.38",
-    "stickyflow": "0.18.0"
+    "stickyflow": "0.18.1"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

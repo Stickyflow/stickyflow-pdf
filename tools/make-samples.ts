@@ -21,6 +21,10 @@ interface Sample {
   sfl: string
   data?: Record<string, unknown>
   rect: [number, number, number, number]
+  // A picture to show in place of drawing the SFL, as for a 3D scene, which only a browser draws.
+  picture?: string
+  // Files the SFL names, by the name it uses, and the file on disk.
+  assets?: Record<string, string>
 }
 
 function picture(sample: Sample, width: number): Uint8Array {
@@ -59,7 +63,7 @@ async function makePdf(sample: Sample): Promise<void> {
   page.drawText(sample.lead, { x: 56, y: PAGE[1] - 94, size: 11, font: regular, color: MUTED })
 
   const [x, y, width, height] = sample.rect
-  const image = await pdf.embedPng(picture(sample, width * 3))
+  const image = await pdf.embedPng(sample.picture ? readFileSync(sample.picture) : picture(sample, width * 3))
   const scale = Math.min(width / image.width, height / image.height)
   page.drawImage(image, { x, y: y + height - image.height * scale, width: image.width * scale, height: image.height * scale })
   page.drawText('Sample data for a design.', { x: 56, y: 36, size: 9, font: regular, color: MUTED })
@@ -68,7 +72,13 @@ async function makePdf(sample: Sample): Promise<void> {
   pdf.catalog.set(PDFName.of('OCProperties'), pdf.context.obj({ OCGs: [layer], D: { ON: [layer], Order: [layer] } }))
   hint(pdf, page, layer, bold, regular)
 
-  const figure: EmbeddedFigure = { page: 0, rect: sample.rect, sfl: sample.sfl, data: sample.data }
+  const assets: Record<string, string> = {}
+  for (const [asset, file] of Object.entries(sample.assets ?? {})) {
+    const name = file.split('/').pop() as string
+    await pdf.attach(readFileSync(file), name, { mimeType: 'model/gltf-binary', description: asset })
+    assets[asset] = name
+  }
+  const figure: EmbeddedFigure = { page: 0, rect: sample.rect, sfl: sample.sfl, data: sample.data, assets }
   const embed: StickyflowEmbed = { version: 1, figures: [figure] }
   await pdf.attach(new TextEncoder().encode(JSON.stringify(embed)), EMBED_NAME, { mimeType: 'application/json', description: 'stickyflow figures' })
   mkdirSync(OUT, { recursive: true })
@@ -101,6 +111,22 @@ const samples: Sample[] = [
     lead: 'A section through a building. Change floors, bays and heights with the controls.',
     sfl: readFileSync('samples/section-study.sfl', 'utf8'),
     rect: [56, 60, 730, 420],
+  },
+  {
+    file: 'city-interactive.pdf',
+    title: 'City block',
+    lead: 'A district of blocks around a hall. Blocks, streets, depth and storeys are controls.',
+    sfl: readFileSync('samples/city-block.sfl', 'utf8'),
+    rect: [56, 40, 730, 450],
+  },
+  {
+    file: 'robots-interactive.pdf',
+    title: 'Robot line',
+    lead: 'A hall of robots in 3D. Turn the scene, and change the rows, the distance and the turn of each robot.',
+    sfl: readFileSync('samples/robot-line.sfl', 'utf8'),
+    picture: 'samples/robot-line.png',
+    assets: { '/playground/models/robot.glb': 'samples/models/robot.glb' },
+    rect: [56, 40, 730, 450],
   },
 ]
 

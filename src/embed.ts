@@ -12,6 +12,8 @@ export interface EmbeddedFigure {
   sfl: string
   // Rows for the data sources of the SFL, by name.
   data?: Record<string, unknown>
+  // Files the SFL names, such as 3D models, each carried as an attachment of this name.
+  assets?: Record<string, string>
 }
 
 export interface StickyflowEmbed {

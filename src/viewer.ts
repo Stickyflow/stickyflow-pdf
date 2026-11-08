@@ -15,8 +15,14 @@ function fileUrl(): string | null {
   return new URLSearchParams(location.search).get('file')
 }
 
-async function readEmbed(doc: PDFDocumentProxy): Promise<StickyflowEmbed | null> {
-  const attachments = (await doc.getAttachments()) as Record<string, { filename: string; content: Uint8Array }> | null
+type Attachments = Record<string, { filename: string; content: Uint8Array }> | null
+
+// Every attachment as a URL of its own, so that a figure can load the files it names.
+function attachmentUrls(attachments: Attachments): Map<string, string> {
+  return new Map(Object.values(attachments ?? {}).map((item) => [item.filename, URL.createObjectURL(new Blob([item.content]))]))
+}
+
+async function readEmbed(attachments: Attachments): Promise<StickyflowEmbed | null> {
   const file = attachments && Object.values(attachments).find((item) => item.filename === EMBED_NAME)
   if (!file) return null
   try {
@@ -29,12 +35,16 @@ async function readEmbed(doc: PDFDocumentProxy): Promise<StickyflowEmbed | null>
 
 // The figure lives in the place of its picture: drawn by stickyflow, with its data sources and, for a drawing with parameters, a control
 // for each of them.
-function mountFigure(host: HTMLElement, figure: EmbeddedFigure): void {
+function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Map<string, string>): void {
   const stage = document.createElement('div')
   stage.className = 'figure-stage'
   host.append(stage)
   let source = figure.sfl
-  const viewer = createViewer({ container: stage, source, interactive: false, renderOptions: { padding: 0 } })
+  const resolveAsset = (asset: string) => files.get(figure.assets?.[asset] ?? '') ?? null
+  // A 3D scene can be turned, zoomed and its objects moved, as in the Playground. A flat drawing stays where it is, so the page scrolls over it.
+  const scene = /^\s*Scene\s+\w+\s*\{/m.test(source)
+  const viewer = createViewer({ container: stage, source, interactive: scene, selectable: false, renderOptions: { padding: 0 }, resolveAsset })
+  if (scene) viewer.setMeshEditing(true)
 
   const runtime = createBindingRuntime(source, { renderOptions: { padding: 0 } })
   const sources: Record<string, DataSource> = {}
@@ -82,7 +92,7 @@ function mountFigure(host: HTMLElement, figure: EmbeddedFigure): void {
   host.append(badge)
 }
 
-async function showPage(doc: PDFDocumentProxy, number: number, embed: StickyflowEmbed | null, hidden: Promise<unknown>): Promise<void> {
+async function showPage(doc: PDFDocumentProxy, number: number, embed: StickyflowEmbed | null, files: Map<string, string>, hidden: Promise<unknown>): Promise<void> {
   const page = await doc.getPage(number)
   const width = Math.min(MAX_WIDTH, pages.clientWidth - 32)
   const viewport = page.getViewport({ scale: width / page.view[2] })
@@ -114,7 +124,7 @@ async function showPage(doc: PDFDocumentProxy, number: number, embed: Stickyflow
     host.style.width = `${Math.abs(right - left)}px`
     host.style.height = `${Math.abs(bottom - top)}px`
     box.append(host)
-    mountFigure(host, figure)
+    mountFigure(host, figure, files)
   }
 }
 
@@ -137,7 +147,9 @@ async function open(): Promise<void> {
     return
   }
   const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise
-  const embed = await readEmbed(doc)
+  const attachments = (await doc.getAttachments()) as Attachments
+  const embed = await readEmbed(attachments)
+  const files = attachmentUrls(attachments)
   note.textContent = embed ? `${embed.figures.length} interactive figure${embed.figures.length === 1 ? '' : 's'}` : ''
   // The note to install the extension is not needed here.
   const hidden = doc.getOptionalContentConfig().then((config) => {
@@ -147,7 +159,7 @@ async function open(): Promise<void> {
     return config
   })
   for (let number = 1; number <= doc.numPages; number++) {
-    await showPage(doc, number, embed, hidden)
+    await showPage(doc, number, embed, files, hidden)
   }
 }
 

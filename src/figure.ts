@@ -37,7 +37,7 @@ export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Ma
   const controls = block && !inDrawing ? readParameterControls(source) : []
   if (block && controls.length > 0) {
     // The record holds every number of the block, not only those with a control, or the runtime would not take it.
-    const defaults = (runtime.graph.contracts.get(block) as { parameters?: Record<string, number> } | undefined)?.parameters ?? {}
+    const defaults = runtime.graph.contracts.get(block)?.parameters ?? {}
     const values = createDataSource({ ...defaults, ...Object.fromEntries(controls.map((control) => [control.key, control.value])) })
     runtime.registerSource(block, values)
     const panel = document.createElement('div')

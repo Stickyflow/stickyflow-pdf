@@ -9,11 +9,77 @@
   </head>
   <body>
     <header class="bar">
-      <span class="bar-name" id="name">PDF</span>
-      <span class="bar-note" id="note"></span>
-      <a class="bar-link" id="builtin" href="#">Open in the built-in viewer</a>
+      <div class="bar-group">
+        <button class="tool" id="sidebarToggle" title="Pages and contents" data-icon="sidebar"></button>
+        <div class="bar-title">
+          <span class="bar-name" id="name">PDF</span>
+          <span class="bar-note" id="note"></span>
+        </div>
+      </div>
+
+      <div class="bar-group bar-center">
+        <button class="tool" id="previous" title="Previous page" data-icon="up"></button>
+        <button class="tool" id="next" title="Next page" data-icon="down"></button>
+        <label class="page-field">
+          <input id="pageNumber" type="text" inputmode="numeric" value="1" aria-label="Page" />
+          <span id="pageCount">/ 1</span>
+        </label>
+        <span class="divider"></span>
+        <button class="tool" id="zoomOut" title="Zoom out (Ctrl+-)" data-icon="minus"></button>
+        <select id="scale" aria-label="Zoom">
+          <option value="auto">Automatic</option>
+          <option value="page-actual">Actual size</option>
+          <option value="page-fit">Whole page</option>
+          <option value="page-width">Page width</option>
+          <option value="0.5">50%</option>
+          <option value="0.75">75%</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+          <option value="2">200%</option>
+          <option value="3">300%</option>
+          <option value="4">400%</option>
+          <option value="custom" id="customScale" hidden></option>
+        </select>
+        <button class="tool" id="zoomIn" title="Zoom in (Ctrl++)" data-icon="plus"></button>
+      </div>
+
+      <div class="bar-group bar-end">
+        <button class="tool" id="findToggle" title="Find in document (Ctrl+F)" data-icon="search"></button>
+        <button class="tool" id="rotate" title="Rotate clockwise" data-icon="rotate"></button>
+        <button class="tool" id="spread" title="Two pages side by side" data-icon="spread"></button>
+        <span class="divider"></span>
+        <button class="tool" id="print" title="Print (Ctrl+P)" data-icon="print"></button>
+        <button class="tool" id="download" title="Download (Ctrl+S)" data-icon="download"></button>
+        <a class="tool" id="builtin" title="Open in the built-in viewer" data-icon="external" href="#"></a>
+      </div>
+
+      <div class="findbar" id="findbar" hidden>
+        <input id="findInput" type="search" placeholder="Find in document" aria-label="Find" />
+        <button class="tool" id="findPrevious" title="Previous match" data-icon="up"></button>
+        <button class="tool" id="findNext" title="Next match" data-icon="down"></button>
+        <label class="find-option"><input id="findCase" type="checkbox" /> Match case</label>
+        <label class="find-option"><input id="findWords" type="checkbox" /> Whole words</label>
+        <label class="find-option"><input id="findAll" type="checkbox" checked /> Highlight all</label>
+        <span class="find-result" id="findResult"></span>
+      </div>
     </header>
-    <main class="pages" id="pages"></main>
+
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar" hidden>
+        <div class="sidebar-tabs">
+          <button class="tab is-active" data-view="thumbnails">Pages</button>
+          <button class="tab" data-view="outline" hidden>Contents</button>
+          <button class="tab" data-view="figures" hidden>Figures</button>
+        </div>
+        <div class="sidebar-view" id="thumbnails"></div>
+        <div class="sidebar-view" id="outline" hidden></div>
+        <div class="sidebar-view" id="figures" hidden></div>
+      </aside>
+      <div class="viewer-container" id="viewerContainer">
+        <div class="pdfViewer" id="viewer"></div>
+      </div>
+    </div>
     <script type="module" src="./src/viewer.ts"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
-// A hall of robots. One Mesh in a Repeat, and the numbers of the hall are sliders.
-sfl 1.9
+// A hall of robots. One Mesh in a Repeat; its sliders are a drawing of their own (robot-controls.sfl).
+sfl 1.11
 
 Parameters hall {
   across: 5 // 1..8 step 1, Robots across

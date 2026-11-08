@@ -153,6 +153,7 @@ type Block =
 
 interface FigureSource {
   sfl: string
+  controls?: string
   data?: Record<string, unknown>
   picture?: string
   assets?: Record<string, string>
@@ -193,9 +194,10 @@ const FIGURES: Record<string, FigureSource> = {
   city: { sfl: sfl('city-block.sfl'), width: TEXT_W * 0.84 },
   robots: {
     sfl: sfl('robot-line.sfl'),
+    controls: sfl('robot-controls.sfl'),
     picture: 'samples/robot-line.png',
     assets: { '/playground/models/robot.glb': 'samples/models/robot.glb' },
-    width: TEXT_W,
+    width: TEXT_W * 0.62,
   },
 }
 
@@ -323,13 +325,13 @@ const BLOCKS: Block[] = [
     kind: 'paragraph',
     text: 'Figure 3 draws a district of blocks around a hall. The blocks are repeats of one block, the streets are the gaps between them, and the number of storeys sets the shade of each roof. It is the heaviest of the flat figures: a change of the number of blocks makes several hundred shapes anew.',
   },
-  { kind: 'figure', id: 'city', span: 'page', caption: 'City block. A district of blocks around a central hall. The number of blocks, the width of the streets, the depth of a block and the storeys are parameters; their controls appear next to the drawing.' },
+  { kind: 'figure', id: 'city', span: 'page', caption: 'City block. A district of blocks around a central hall. The number of blocks, the width of the streets, the depth of a block and the storeys are parameters, and their sliders sit in the band below the plan.' },
   { kind: 'section', number: '5.4', title: 'A scene in three dimensions', level: 2 },
   {
     kind: 'paragraph',
     text: 'The last figure leaves the plane. Figure 4 is a hall of robots, drawn from one model that is repeated in rows. The model travels as an attachment of the document. In the viewer the scene can be turned and zoomed, single robots can be moved, and the rows, their distance and the turn of each robot are parameters. In print the figure is a rendered view of the same scene.',
   },
-  { kind: 'figure', id: 'robots', span: 'page', caption: 'Robot line. A production hall in three dimensions, made from one attached model in a repeat. Drag to turn the scene, scroll to zoom, and change rows, distance and turn with the controls.' },
+  { kind: 'figure', id: 'robots', span: 'page', caption: 'Robot line. A production hall in three dimensions, made from one attached model in a repeat. Drag to turn the scene, and change rows, distance and turn with the sliders below it, which are part of the figure.' },
   { kind: 'section', number: '6', title: 'Writing a live figure' },
   {
     kind: 'paragraph',
@@ -338,7 +340,7 @@ const BLOCKS: Block[] = [
   {
     kind: 'paragraph',
     indent: true,
-    text: 'The controls come last. A parameter gets a range and a step in a comment next to it, and from that a viewer can offer a slider without any further work. When the author wants the controls to be part of the figure, they are drawn into it like any other shape and bound to the parameter with two arrows. The section study does this; the city block leaves it to the viewer. Both read well, and the choice is one of design rather than of technique.',
+    text: 'The controls come last. A parameter gets a range and a step in a comment next to it, and from that a viewer can offer a slider without any further work. When the author wants the controls to be part of the figure, they are drawn into it like any other shape and bound to the parameter with two arrows. All figures in this paper do this, so their controls share the style of the drawing they belong to, and print with it.',
   },
   {
     kind: 'paragraph',
@@ -530,6 +532,7 @@ class Layout {
       page: this.pages.length - 1,
       rect: [x, y, width, height],
       sfl: source.sfl,
+      controls: source.controls,
       data: source.data,
       assets: Object.keys(asset).length ? asset : undefined,
     })

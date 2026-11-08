@@ -19,6 +19,8 @@ interface Sample {
   title: string
   lead: string
   sfl: string
+  // For a 3D scene: its sliders as a drawing of their own.
+  controls?: string
   data?: Record<string, unknown>
   rect: [number, number, number, number]
   // A picture to show in place of drawing the SFL, as for a 3D scene, which only a browser draws.
@@ -78,7 +80,7 @@ async function makePdf(sample: Sample): Promise<void> {
     await pdf.attach(readFileSync(file), name, { mimeType: 'model/gltf-binary', description: asset })
     assets[asset] = name
   }
-  const figure: EmbeddedFigure = { page: 0, rect: sample.rect, sfl: sample.sfl, data: sample.data, assets }
+  const figure: EmbeddedFigure = { page: 0, rect: sample.rect, sfl: sample.sfl, controls: sample.controls, data: sample.data, assets }
   const embed: StickyflowEmbed = { version: 1, figures: [figure] }
   await pdf.attach(new TextEncoder().encode(JSON.stringify(embed)), EMBED_NAME, { mimeType: 'application/json', description: 'stickyflow figures' })
   mkdirSync(OUT, { recursive: true })
@@ -124,9 +126,10 @@ const samples: Sample[] = [
     title: 'Robot line',
     lead: 'A hall of robots in 3D. Turn the scene, and change the rows, the distance and the turn of each robot.',
     sfl: readFileSync('samples/robot-line.sfl', 'utf8'),
+    controls: readFileSync('samples/robot-controls.sfl', 'utf8'),
     picture: 'samples/robot-line.png',
     assets: { '/playground/models/robot.glb': 'samples/models/robot.glb' },
-    rect: [56, 40, 730, 450],
+    rect: [146, 40, 549, 450],
   },
 ]
 

@@ -335,6 +335,7 @@ function wire(): void {
       event.preventDefault()
       // A 3D scene zooms itself with the same gesture; the page stays as it is.
       if ((event.target as Element | null)?.closest?.('.figure.is-scene')) return
+      if (event.deltaY === 0) return
       if (event.deltaY < 0) viewer.increaseScale()
       else viewer.decreaseScale()
     },

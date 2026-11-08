@@ -1,5 +1,5 @@
 // A district of perimeter blocks around a stepped hall. The size of the whole plan comes from the Parameters below.
-sfl 1.8
+sfl 1.11
 
 Parameters district {
   cols: 3 // 2..4 step 1, Blocks across
@@ -145,7 +145,7 @@ Model city_block {
     }
     layout {
       position: 0, 0
-      size: 1400, 1360
+      size: 1400, 1480
     }
 
     Text t1 {
@@ -1317,6 +1317,185 @@ Model city_block {
         fontWeight: 500
         textColor: "#141414"
         textAlign: right
+      }
+    }
+    Shape controlBand {
+      layout {
+        position: 0, 1360
+        size: 1400, 120
+      }
+      style {
+        shape: rectangle
+        fill: "#ecebe3"
+        stroke: "#dcdad0"
+      }
+    }
+    Text colsLabel {
+      text: <- "Blocks across  " + district.cols
+      layout {
+        position: 60, 1386
+        size: 190, 20
+      }
+      style {
+        fontSize: 13
+        fontWeight: 600
+        textColor: "#141414"
+        textAlign: left
+      }
+    }
+    Component colsControl {
+      type: slider
+      value: <-> district.cols
+      min: 2
+      max: 4
+      layout {
+        position: 60, 1414
+        size: 180, 32
+      }
+      style {
+        accent: "#141414"
+        track: "#d2d0c6"
+        step: 1
+      }
+    }
+    Text rowsLabel {
+      text: <- "Blocks down  " + district.rows
+      layout {
+        position: 274, 1386
+        size: 190, 20
+      }
+      style {
+        fontSize: 13
+        fontWeight: 600
+        textColor: "#141414"
+        textAlign: left
+      }
+    }
+    Component rowsControl {
+      type: slider
+      value: <-> district.rows
+      min: 2
+      max: 4
+      layout {
+        position: 274, 1414
+        size: 180, 32
+      }
+      style {
+        accent: "#141414"
+        track: "#d2d0c6"
+        step: 1
+      }
+    }
+    Text blockLabel {
+      text: <- "Block size  " + district.block + " m"
+      layout {
+        position: 488, 1386
+        size: 190, 20
+      }
+      style {
+        fontSize: 13
+        fontWeight: 600
+        textColor: "#141414"
+        textAlign: left
+      }
+    }
+    Component blockControl {
+      type: slider
+      value: <-> district.block
+      min: 50
+      max: 90
+      layout {
+        position: 488, 1414
+        size: 180, 32
+      }
+      style {
+        accent: "#141414"
+        track: "#d2d0c6"
+        step: 2
+      }
+    }
+    Text streetLabel {
+      text: <- "Street width  " + district.street + " m"
+      layout {
+        position: 702, 1386
+        size: 190, 20
+      }
+      style {
+        fontSize: 13
+        fontWeight: 600
+        textColor: "#141414"
+        textAlign: left
+      }
+    }
+    Component streetControl {
+      type: slider
+      value: <-> district.street
+      min: 10
+      max: 24
+      layout {
+        position: 702, 1414
+        size: 180, 32
+      }
+      style {
+        accent: "#141414"
+        track: "#d2d0c6"
+        step: 2
+      }
+    }
+    Text depthLabel {
+      text: <- "Building depth  " + district.depth + " m"
+      layout {
+        position: 916, 1386
+        size: 190, 20
+      }
+      style {
+        fontSize: 13
+        fontWeight: 600
+        textColor: "#141414"
+        textAlign: left
+      }
+    }
+    Component depthControl {
+      type: slider
+      value: <-> district.depth
+      min: 10
+      max: 18
+      layout {
+        position: 916, 1414
+        size: 180, 32
+      }
+      style {
+        accent: "#141414"
+        track: "#d2d0c6"
+        step: 1
+      }
+    }
+    Text storeysLabel {
+      text: <- "Storeys  " + district.storeys
+      layout {
+        position: 1130, 1386
+        size: 190, 20
+      }
+      style {
+        fontSize: 13
+        fontWeight: 600
+        textColor: "#141414"
+        textAlign: left
+      }
+    }
+    Component storeysControl {
+      type: slider
+      value: <-> district.storeys
+      min: 3
+      max: 8
+      layout {
+        position: 1130, 1414
+        size: 180, 32
+      }
+      style {
+        accent: "#141414"
+        track: "#d2d0c6"
+        step: 1
       }
     }
   }

@@ -1,0 +1,20 @@
+// What a PDF carries for the extension, as an attachment named stickyflow.json.
+export const EMBED_NAME = 'stickyflow.json'
+
+// The optional content group that holds the note to install the extension, hidden by the viewer of the extension.
+export const HINT_LAYER = 'stickyflow-hint'
+
+export interface EmbeddedFigure {
+  // The page, counted from 0.
+  page: number
+  // Where the figure lies on the page, in PDF points from the lower left: x, y, width, height.
+  rect: [number, number, number, number]
+  sfl: string
+  // Rows for the data sources of the SFL, by name.
+  data?: Record<string, unknown>
+}
+
+export interface StickyflowEmbed {
+  version: 1
+  figures: EmbeddedFigure[]
+}

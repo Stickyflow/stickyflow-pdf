@@ -6,6 +6,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { PDFDocument, PDFName, PDFOperator, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFRef } from 'pdf-lib'
 import { render } from 'stickyflow'
 import { renderBound } from 'stickyflow/binding'
+import { withoutControls } from './print'
 import { EMBED_NAME, HINT_LAYER, type EmbeddedFigure, type StickyflowEmbed } from '../src/embed'
 
 const OUT = process.argv[2] ?? resolve('samples/out')
@@ -30,7 +31,8 @@ interface Sample {
 }
 
 function picture(sample: Sample, width: number): Uint8Array {
-  const { svg } = sample.data ? renderBound(sample.sfl, { data: sample.data as never, padding: 0 }) : render(sample.sfl, { padding: 0 })
+  const { svg: drawn } = sample.data ? renderBound(sample.sfl, { data: sample.data as never, padding: 0 }) : render(sample.sfl, { padding: 0 })
+  const svg = withoutControls(drawn)
   return new Resvg(svg, { fitTo: { mode: 'width', value: width }, background: 'white', font: { loadSystemFonts: true } }).render().asPng()
 }
 

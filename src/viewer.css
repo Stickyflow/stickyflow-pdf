@@ -413,6 +413,17 @@ input {
   overflow: hidden;
 }
 
+/* The controls of a figure show while the pointer is on it, so the page reads like its print. */
+.figure-stage [data-sf-role='widget'] {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.figure:hover .figure-stage [data-sf-role='widget'],
+.figure:focus-within .figure-stage [data-sf-role='widget'] {
+  opacity: 1;
+}
+
 .figure-controls {
   position: absolute;
   right: 8px;

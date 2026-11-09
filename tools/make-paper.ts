@@ -19,6 +19,7 @@ import {
   type PDFRef,
 } from 'pdf-lib'
 import { renderBound } from 'stickyflow/binding'
+import { withoutControls } from './print'
 import { EMBED_NAME, HINT_LAYER, type EmbeddedFigure, type StickyflowEmbed } from '../src/embed'
 
 const OUT = process.argv[2] ?? resolve('samples/out')
@@ -166,7 +167,8 @@ function pictureOf(source: FigureSource): { png: Uint8Array; aspect: number } {
     return { png, aspect: png.readUInt32BE(16) / png.readUInt32BE(20) }
   }
   // Bound, so that texts that read data or parameters show their values in print as well.
-  const { svg } = renderBound(source.sfl, { data: (source.data ?? {}) as never, padding: 0 })
+  const { svg: drawn } = renderBound(source.sfl, { data: (source.data ?? {}) as never, padding: 0 })
+  const svg = withoutControls(drawn)
   const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: 1800 }, background: 'white', font: { loadSystemFonts: true } })
   const image = resvg.render()
   return { png: image.asPng(), aspect: image.width / image.height }

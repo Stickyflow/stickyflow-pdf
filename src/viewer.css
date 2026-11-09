@@ -404,13 +404,13 @@ input {
 .figure {
   position: absolute;
   z-index: 5;
-  overflow: hidden;
   background: #ffffff;
 }
 
 .figure-stage {
   position: absolute;
   inset: 0;
+  overflow: hidden;
 }
 
 .figure-controls {
@@ -451,15 +451,19 @@ input {
   accent-color: var(--accent);
 }
 
+/* A quiet label above the figure, outside of it, so it never lies on the drawing. */
 .figure-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(59, 108, 246, 0.12);
-  color: var(--accent);
-  font: 600 10.5px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  right: 0;
+  bottom: calc(100% + 10px);
+  padding: 1px 6px;
+  border: 1px solid #111111;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #111111;
+  font: 500 9.5px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s;
   pointer-events: none;

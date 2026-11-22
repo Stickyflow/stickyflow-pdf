@@ -72,6 +72,17 @@ function showMessage(html: string): void {
   container.innerHTML = `<p class="message">${html}</p>`
 }
 
+// A PDF starts with its mark within its first bytes; a page that a site gives in its place does not.
+function isPdf(bytes: ArrayBuffer): boolean {
+  return new TextDecoder('latin1').decode(bytes.slice(0, 1024)).includes('%PDF-')
+}
+
+// The way out when a file cannot be shown here: the viewer the browser brings.
+function builtinLink(url: string): string {
+  const address = `${url}#builtin`.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+  return `<a href="${address}">Open it in the viewer of the browser</a>.`
+}
+
 // The pages as small pictures, drawn when they come into view in the sidebar.
 function buildThumbnails(doc: PDFDocumentProxy, hidden: Promise<unknown>): void {
   const list = $('thumbnails')
@@ -285,6 +296,17 @@ function wire(): void {
     viewer.currentScaleValue = 'auto'
     $('pageCount').textContent = `/ ${viewer.pagesCount}`
   })
+  // The pages are drawn for the size and the state the window has. A tab that was opened in the back, or a window that
+  // changed its size, has them worked out again when it is seen.
+  const drawAgain = () => {
+    if (document.visibilityState !== 'visible' || !viewer.pagesCount) return
+    const preset = viewer.currentScaleValue
+    if (preset === 'auto' || preset === 'page-fit' || preset === 'page-width') viewer.currentScaleValue = preset
+    viewer.update()
+  }
+  window.addEventListener('resize', drawAgain)
+  window.addEventListener('pageshow', drawAgain)
+  document.addEventListener('visibilitychange', drawAgain)
   eventBus.on('pagechanging', ({ pageNumber }: { pageNumber: number }) => {
     pageInput.value = String(pageNumber)
     ;($('previous') as HTMLButtonElement).disabled = pageNumber <= 1
@@ -354,19 +376,40 @@ async function open(): Promise<void> {
   $('name').textContent = name
   document.title = name
   $<HTMLAnchorElement>('builtin').href = `${url}#builtin`
+  // The extension leaves this address to the browser, also when it is known as a PDF only by what the server says.
+  document.addEventListener('click', (event) => {
+    if ((event.target as Element | null)?.closest?.('a[href$="#builtin"]')) void chrome.runtime.sendMessage({ builtin: url })
+  })
+  // A large file or a slow server takes a while, and until then the page is empty: say that it is on its way.
+  $('note').textContent = 'Loading …'
   let bytes: ArrayBuffer
   try {
-    bytes = await (await fetch(url)).arrayBuffer()
+    // With the cookies of the site, as the browser itself would ask: many sites give a PDF only to who is signed in or was let through.
+    const response = await fetch(url, { credentials: 'include' })
+    bytes = await response.arrayBuffer()
+    if (!response.ok || !isPdf(bytes)) {
+      $('note').textContent = ''
+      showMessage(`This address did not give a PDF${response.ok ? '' : ` (the site answered ${response.status})`}. ${builtinLink(url)}`)
+      return
+    }
   } catch {
+    $('note').textContent = ''
     showMessage(
       url.startsWith('file:')
         ? 'To open PDFs from this computer, turn on “Allow access to file URLs” for this extension in chrome://extensions.'
-        : 'This PDF could not be loaded.',
+        : `This PDF could not be loaded. ${builtinLink(url)}`,
     )
     return
   }
   original = new Blob([bytes], { type: 'application/pdf' })
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise
+  let doc: PDFDocumentProxy
+  try {
+    doc = await pdfjs.getDocument({ data: new Uint8Array(bytes) }).promise
+  } catch {
+    $('note').textContent = ''
+    showMessage(`This PDF could not be read. ${builtinLink(url)}`)
+    return
+  }
   const attachments = (await doc.getAttachments()) as Attachments
   const embed = readEmbed(attachments)
   const files = attachmentUrls(attachments)

@@ -1,4 +1,4 @@
-import { createBindingRuntime, createDataSource, type MutableDataSource } from 'stickyflow/binding'
+import { type BindingRuntime, createBindingRuntime, createDataSource, type MutableDataSource } from 'stickyflow/binding'
 import { connectInteraction, createViewer } from 'stickyflow/viewer'
 import type { EmbeddedFigure } from './embed'
 import { readParameterControls } from './parameters'
@@ -73,8 +73,11 @@ export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Ma
 
   const block = /^\s*Parameters\s+(\w+)\s*\{/m.exec(source)?.[1]
 
-  // A scene that is turned and zoomed brings its controls as a drawing of their own, which stays still below it. Both share the record of
-  // the Parameters, so a slider below changes the scene above.
+  // The record a runtime made for the Parameters block, which its drawing reads.
+  const record = (of: BindingRuntime) => (block ? (of.sourceOf(block) as MutableDataSource | undefined) : undefined)
+
+  // A scene that is turned and zoomed brings its controls as a drawing of their own, which stays still below it. The controls write the
+  // record of their own runtime, and every change of it goes into the record of the scene, so a slider below changes the scene above.
   if (figure.controls && block) {
     const controlsStage = document.createElement('div')
     controlsStage.className = 'figure-stage figure-stage-controls'
@@ -82,12 +85,11 @@ export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Ma
     const controlsOptions = { padding: 0, idPrefix: `figure-${figureCount}-controls` }
     const controlsViewer = createViewer({ container: controlsStage, source: figure.controls, selectable: false, renderOptions: controlsOptions })
     const controlsRuntime = createBindingRuntime(figure.controls, { renderOptions: controlsOptions })
-    const defaults = runtime.graph.contracts.get(block)?.parameters ?? {}
-    const values = createDataSource({ ...defaults })
-    runtime.registerSource(block, values)
-    controlsRuntime.registerSource(block, values)
     controlsRuntime.attach(controlsViewer)
     connectInteraction(controlsViewer, controlsRuntime)
+    const written = record(controlsRuntime)
+    const shown = record(runtime)
+    if (written && shown) written.subscribe(() => shown.set({ ...(written.get() as Record<string, number>) }))
     // Each drawing takes the share of the height that its own shape asks for.
     const height = (svg: SVGSVGElement) => svg.viewBox.baseVal.height / Math.max(svg.viewBox.baseVal.width, 1)
     const share = height(controlsViewer.svg) / (height(viewer.svg) + height(controlsViewer.svg))
@@ -99,11 +101,8 @@ export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Ma
   // Parameters block, so the runtime makes the drawing again, at most once a frame.
   const inDrawing = !!figure.controls || (block ? new RegExp(String.raw`<->\s*${block}\.`).test(source) : false)
   const controls = block && !inDrawing ? readParameterControls(source) : []
-  if (block && controls.length > 0) {
-    // The record holds every number of the block, not only those with a control, or the runtime would not take it.
-    const defaults = runtime.graph.contracts.get(block)?.parameters ?? {}
-    const values = createDataSource({ ...defaults, ...Object.fromEntries(controls.map((control) => [control.key, control.value])) })
-    runtime.registerSource(block, values)
+  const values = record(runtime)
+  if (block && values && controls.length > 0) {
     const panel = document.createElement('div')
     panel.className = 'figure-controls'
     for (const control of controls) {

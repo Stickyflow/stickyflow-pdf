@@ -34,6 +34,9 @@ export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Ma
   const renderOptions = { padding: 0, idPrefix: `figure-${++figureCount}` }
   const resolveAsset = (asset: string) => files.get(figure.assets?.[asset] ?? '') ?? null
   // A 3D scene can be turned, zoomed and its objects moved, as in the Playground. A flat drawing stays where it is, so the page scrolls over it.
+  // The ground of the figure is the fill of its canvas, as in the playground; white without one.
+  const canvasFill = /Style\s+tpl_canvas\s*\{[^}]*?\bfill:\s*"(#[0-9a-fA-F]{3,8})"/.exec(source)?.[1]
+  if (canvasFill) host.style.background = canvasFill
   const scene = /^\s*Scene\s+\w+\s*\{/m.test(source)
   const viewer = createViewer({ container: stage, source, interactive: scene, selectable: false, renderOptions, resolveAsset })
   if (scene) viewer.setMeshEditing(true)

@@ -1,4 +1,4 @@
-import { createBindingRuntime, createDataSource, type DataSource } from 'stickyflow/binding'
+import { createBindingRuntime, createDataSource, type MutableDataSource } from 'stickyflow/binding'
 import { connectInteraction, createViewer } from 'stickyflow/viewer'
 import type { EmbeddedFigure } from './embed'
 import { readParameterControls } from './parameters'
@@ -7,6 +7,24 @@ import { readParameterControls } from './parameters'
 // for each of them.
 // Each figure on the page gets ids of its own, or a url(#id) in one drawing would find the clip or gradient of another.
 let figureCount = 0
+
+// The sources that run on their own, as in the playground: "clock" shows the real time, "countdown" counts 10 to 0 and starts over.
+const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+const LIVE: Record<string, () => Record<string, number | string>> = {
+  clock: () => {
+    const now = new Date()
+    return { hour: now.getHours(), minute: now.getMinutes(), second: now.getSeconds(), day: now.getDate(), weekday: WEEKDAYS[now.getDay()] }
+  },
+  countdown: (() => {
+    let seconds = 11
+    return () => ({ seconds: (seconds = seconds <= 0 ? 10 : seconds - 1) })
+  })(),
+}
+
+// A record with a plain value for every field: no text, zero, off.
+function plainRow(fields: Record<string, string>): Record<string, number | string | boolean> {
+  return Object.fromEntries(Object.entries(fields).map(([field, type]) => [field, type === 'string' ? '' : type === 'boolean' ? false : 0]))
+}
 
 export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Map<string, string>): void {
   const stage = document.createElement('div')
@@ -22,11 +40,27 @@ export function mountFigure(host: HTMLElement, figure: EmbeddedFigure, files: Ma
   host.classList.toggle('is-scene', scene)
 
   const runtime = createBindingRuntime(source, { renderOptions })
-  const sources: Record<string, DataSource> = {}
+  const sources: Record<string, MutableDataSource> = {}
   for (const [name, rows] of Object.entries(figure.data ?? {})) {
     if (runtime.graph.contracts.has(name)) {
       sources[name] = createDataSource(rows as never)
       runtime.registerSource(name, sources[name])
+    }
+  }
+  // Every other data source starts with plain values, so that its handlers, such as onTick, have a record to change, and a clock or a
+  // countdown runs on its own, as in the playground.
+  for (const contract of runtime.graph.contracts.values()) {
+    if (contract.parameters || sources[contract.name]) continue
+    const live = LIVE[contract.name]
+    const own = (row: Record<string, number | string>) => Object.fromEntries(Object.entries(row).filter(([field]) => field in contract.fields))
+    const start = contract.mode === 'record' ? { ...plainRow(contract.fields), ...(live ? own(live()) : {}) } : []
+    sources[contract.name] = createDataSource(start as never)
+    runtime.registerSource(contract.name, sources[contract.name])
+    if (live && contract.mode === 'record') {
+      const timer = window.setInterval(() => {
+        if (!host.isConnected) window.clearInterval(timer)
+        else sources[contract.name].set({ ...(sources[contract.name].get() as object), ...own(live()) } as never)
+      }, 1000)
     }
   }
   if (runtime.graph.contracts.size > 0) {

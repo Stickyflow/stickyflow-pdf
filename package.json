@@ -9,7 +9,9 @@
     "samples": "tsx tools/make-samples.ts",
     "paper": "tsx tools/make-paper.ts",
     "typecheck": "tsc --noEmit",
-    "icons": "tsx tools/make-icons.ts"
+    "icons": "tsx tools/make-icons.ts",
+    "notices": "tsx tools/notices.ts",
+    "pack": "tsx tools/pack.ts"
   },
   "dependencies": {
     "pdfjs-dist": "4.10.38",

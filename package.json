@@ -9,11 +9,13 @@
     "samples": "tsx tools/make-samples.ts",
     "paper": "tsx tools/make-paper.ts",
     "typecheck": "tsc --noEmit",
-    "icons": "tsx tools/make-icons.ts"
+    "icons": "tsx tools/make-icons.ts",
+    "notices": "tsx tools/notices.ts",
+    "pack": "tsx tools/pack.ts"
   },
   "dependencies": {
     "pdfjs-dist": "4.10.38",
-    "stickyflow": "0.18.1"
+    "stickyflow": "0.23.2"
   },
   "devDependencies": {
     "@resvg/resvg-js": "2.6.2",

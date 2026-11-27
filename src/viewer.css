@@ -413,8 +413,10 @@ input {
   overflow: hidden;
 }
 
-/* The controls of a figure show while the pointer is on it, so the page reads like its print. */
-.figure-stage [data-sf-role='widget'] {
+/* The controls of a figure show while the pointer is on it, so the page reads like its print. What only shows a value, as a rolling
+   number, a scale, a hand or a progress bar, is part of the drawing and always seen. */
+.figure-stage [data-sf-role='widget']:is([data-sf-kind='slider'], [data-sf-kind='range'], [data-sf-kind='knob'], [data-sf-kind='switch'],
+  [data-sf-kind='checkbox'], [data-sf-kind='button'], [data-sf-kind='toggleButton'], [data-sf-kind='segmented'], [data-sf-kind='textField']) {
   opacity: 0;
   transition: opacity 0.2s;
 }

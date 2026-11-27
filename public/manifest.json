@@ -1,14 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "stickyflow PDF",
+  "name": "Stickyflow for PDF",
+  "short_name": "Stickyflow PDF",
   "version": "0.1.0",
-  "description": "Opens PDFs with stickyflow figures in them, and makes those figures interactive.",
+  "description": "Opens PDFs in a full reader, and the stickyflow figures in them come alive: charts, drawings and 3D scenes.",
+  "homepage_url": "https://stickyflow.org/projects/pdf",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "background": {
     "service_worker": "background.js",
     "type": "module"
   },
   "permissions": [
-    "declarativeNetRequest"
+    "declarativeNetRequest",
+    "webRequest"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -25,11 +34,5 @@
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
-  },
-  "icons": {
-    "16": "icons/icon-16.png",
-    "32": "icons/icon-32.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
   }
 }

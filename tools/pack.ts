@@ -1,8 +1,8 @@
 // Packs dist/ into release/stickyflow-pdf-<version>.zip for the Chrome Web Store, after npm run build. The version is the one of the
 // manifest, which has to be the one of package.json.
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { zipFolder } from './zip'
 
 const root = resolve(import.meta.dirname, '..')
 const dist = resolve(root, 'dist')
@@ -16,5 +16,5 @@ const zip = resolve(release, `stickyflow-pdf-${version}.zip`)
 mkdirSync(release, { recursive: true })
 rmSync(zip, { force: true })
 // The files lie at the root of the zip, as the store wants them.
-execFileSync('tar', ['-a', '-c', '-f', zip, '-C', dist, ...readdirSync(dist)], { stdio: 'inherit' })
+zipFolder(dist, zip)
 console.log(zip)

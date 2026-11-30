@@ -2,7 +2,7 @@
 // folder name at the root of the zip. Every folder gets an entry of its own before its files, as zip and bsdtar write them. The same
 // as tools/zip.mjs of stickyflow-latex.
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib'
 
@@ -75,7 +75,12 @@ export function zipFolder(dir: string, out: string, root = ''): void {
   end.writeUInt32LE(directory.length, 12)
   end.writeUInt32LE(offset, 16)
   writeFileSync(out, Buffer.concat([...locals, directory, end]))
-  checkZip(out, entries.map((entry) => entry.name))
+  try {
+    checkZip(out, entries.map((entry) => entry.name))
+  } catch (error) {
+    rmSync(out, { force: true })
+    throw error
+  }
 }
 
 // Reads a written zip back before it is handed on: every entry of its directory is there, in order, and every file unpacks to its

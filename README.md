@@ -35,9 +35,13 @@ A PDF that is opened in the browser now goes to this viewer. The last button in 
 
 ## Sample PDFs
 
+The sample PDFs are made from the examples of the SFL gallery, which is a private repository. The tools look for it beside this project, in `../SFL-Gallery`, or in the folder named by `SFL_GALLERY`.
+
 `npm run paper -- <folder>` writes a demo paper into the folder: a two-column article with four live figures, from a chart to a 3D scene.
 
 `npm run samples -- <folder>` writes one PDF for each figure on its own.
+
+Without a folder, both write into `out`.
 
 ## Trying an unreleased library
 

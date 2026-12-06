@@ -1,15 +1,16 @@
 // Makes sample PDFs: each page shows its figure as a picture, carries the SFL of the figure for the extension, and has a note to install
 // the extension on a layer that the viewer of the extension hides.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import { PDFDocument, PDFName, PDFOperator, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFRef } from 'pdf-lib'
 import { render } from 'stickyflow'
 import { renderBound } from 'stickyflow/binding'
+import { gallery, galleryPath } from './gallery'
 import { withoutControls } from './print'
 import { EMBED_NAME, HINT_LAYER, type EmbeddedFigure, type StickyflowEmbed } from '../src/embed'
 
-const OUT = process.argv[2] ?? resolve('samples/out')
+const OUT = process.argv[2] ?? resolve('out')
 const PAGE: [number, number] = [842, 595]
 const INK = rgb(0.06, 0.09, 0.16)
 const MUTED = rgb(0.4, 0.45, 0.53)
@@ -78,7 +79,7 @@ async function makePdf(sample: Sample): Promise<void> {
 
   const assets: Record<string, string> = {}
   for (const [asset, file] of Object.entries(sample.assets ?? {})) {
-    const name = file.split('/').pop() as string
+    const name = basename(file)
     await pdf.attach(readFileSync(file), name, { mimeType: 'model/gltf-binary', description: asset })
     assets[asset] = name
   }
@@ -95,7 +96,7 @@ const samples: Sample[] = [
     file: 'revenue-interactive.pdf',
     title: 'Revenue by quarter',
     lead: 'Actual revenue, and the plan for next year. Move the slider to change the growth.',
-    sfl: readFileSync('samples/revenue.sfl', 'utf8'),
+    sfl: gallery('pdf/revenue.sfl'),
     data: {
       sales: [
         { quarter: 'Q1', amount: 42 },
@@ -113,24 +114,24 @@ const samples: Sample[] = [
     file: 'building-interactive.pdf',
     title: 'Section study',
     lead: 'A section through a building. Change floors, bays and heights with the controls.',
-    sfl: readFileSync('samples/section-study.sfl', 'utf8'),
+    sfl: gallery('planner/section-study.sfl'),
     rect: [56, 60, 730, 420],
   },
   {
     file: 'city-interactive.pdf',
     title: 'City block',
     lead: 'A district of blocks around a hall. Blocks, streets, depth and storeys are controls.',
-    sfl: readFileSync('samples/city-block.sfl', 'utf8'),
+    sfl: gallery('planner/city-block.sfl'),
     rect: [56, 40, 730, 450],
   },
   {
     file: 'robots-interactive.pdf',
     title: 'Robot line',
     lead: 'A hall of robots in 3D. Turn the scene, and change the rows, the distance and the turn of each robot.',
-    sfl: readFileSync('samples/robot-line.sfl', 'utf8'),
-    controls: readFileSync('samples/robot-controls.sfl', 'utf8'),
-    picture: 'samples/robot-line.png',
-    assets: { '/playground/models/robot.glb': 'samples/models/robot.glb' },
+    sfl: gallery('space3d/robot-line.sfl'),
+    controls: gallery('pdf/robot-controls.sfl'),
+    picture: galleryPath('space3d/robot-line.png'),
+    assets: { '/playground/models/robot.glb': galleryPath('space3d/robot.glb') },
     rect: [146, 40, 549, 450],
   },
 ]

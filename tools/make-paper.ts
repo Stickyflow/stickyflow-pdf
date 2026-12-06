@@ -1,7 +1,7 @@
 // Makes a demo paper: a classic two-column article whose figures are stickyflow drawings. Each figure is a picture in the PDF, and the
 // extension draws it live in the same place.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { Resvg } from '@resvg/resvg-js'
 import {
   PDFArray,
@@ -19,10 +19,11 @@ import {
   type PDFRef,
 } from 'pdf-lib'
 import { renderBound } from 'stickyflow/binding'
+import { gallery, galleryPath } from './gallery'
 import { withoutControls } from './print'
 import { EMBED_NAME, HINT_LAYER, type EmbeddedFigure, type StickyflowEmbed } from '../src/embed'
 
-const OUT = process.argv[2] ?? resolve('samples/out')
+const OUT = process.argv[2] ?? resolve('out')
 const FILE = 'live-figures-paper.pdf'
 const TITLE = 'Figures that answer back: live drawings inside portable documents'
 
@@ -174,11 +175,9 @@ function pictureOf(source: FigureSource): { png: Uint8Array; aspect: number } {
   return { png: image.asPng(), aspect: image.width / image.height }
 }
 
-const sfl = (name: string) => readFileSync(`samples/${name}`, 'utf8')
-
 const FIGURES: Record<string, FigureSource> = {
   revenue: {
-    sfl: sfl('revenue.sfl'),
+    sfl: gallery('pdf/revenue.sfl'),
     data: {
       sales: [
         { quarter: 'Q1', amount: 42 },
@@ -192,13 +191,13 @@ const FIGURES: Record<string, FigureSource> = {
     },
     width: TEXT_W * 0.86,
   },
-  section: { sfl: sfl('section-study.sfl'), width: TEXT_W * 0.66 },
-  city: { sfl: sfl('city-block.sfl'), width: TEXT_W * 0.84 },
+  section: { sfl: gallery('planner/section-study.sfl'), width: TEXT_W * 0.66 },
+  city: { sfl: gallery('planner/city-block.sfl'), width: TEXT_W * 0.84 },
   robots: {
-    sfl: sfl('robot-line.sfl'),
-    controls: sfl('robot-controls.sfl'),
-    picture: 'samples/robot-line.png',
-    assets: { '/playground/models/robot.glb': 'samples/models/robot.glb' },
+    sfl: gallery('space3d/robot-line.sfl'),
+    controls: gallery('pdf/robot-controls.sfl'),
+    picture: galleryPath('space3d/robot-line.png'),
+    assets: { '/playground/models/robot.glb': galleryPath('space3d/robot.glb') },
     width: TEXT_W * 0.62,
   },
 }
@@ -529,7 +528,7 @@ class Layout {
       lineY -= 10.4
     }
     const asset: Record<string, string> = {}
-    for (const [name, file] of Object.entries(source.assets ?? {})) asset[name] = file.split('/').pop() as string
+    for (const [name, file] of Object.entries(source.assets ?? {})) asset[name] = basename(file)
     this.embedded.push({
       page: this.pages.length - 1,
       rect: [x, y, width, height],
@@ -839,7 +838,7 @@ async function make(): Promise<void> {
 
   for (const source of Object.values(FIGURES)) {
     for (const file of Object.values(source.assets ?? {})) {
-      await pdf.attach(readFileSync(file), file.split('/').pop() as string, { mimeType: 'model/gltf-binary', description: 'model of a figure' })
+      await pdf.attach(readFileSync(file), basename(file), { mimeType: 'model/gltf-binary', description: 'model of a figure' })
     }
   }
   const embed: StickyflowEmbed = { version: 1, figures: layout.embedded }

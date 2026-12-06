@@ -42,3 +42,7 @@ A PDF that is opened in the browser now goes to this viewer. The last button in 
 ## Trying an unreleased library
 
 With `STICKYFLOW_LOCAL=1`, the build takes stickyflow from its sources in `../stickyflow.js` instead of from npm.
+
+## License
+
+Apache License 2.0, see `LICENSE`. The extension bundles PDF.js and stickyflow.js, both under the same license; `public/THIRD_PARTY_NOTICES.txt` names them.

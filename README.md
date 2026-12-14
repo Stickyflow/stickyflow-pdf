@@ -25,13 +25,16 @@ The page shows each figure as a picture, so the PDF reads well in every viewer. 
 
 The controls of a figure are part of its SFL: sliders drawn into the drawing and bound to its Parameters. A 3D scene can bring its sliders as a drawing of their own, which stays still below the scene while the scene is turned and zoomed.
 
-## Load it
+## Install
+
+Stickyflow for PDF is in the [Chrome Web Store](https://chromewebstore.google.com/detail/stickyflow-for-pdf/lkfkmmdfkgfghhldagcdpcomjamcihjn), for Chrome and the browsers built on it. For PDFs on this computer, open the details of the extension and turn on "Allow access to file URLs".
+
+A PDF that is opened in the browser now goes to this viewer. The last button in the toolbar opens it in the viewer of the browser.
+
+## Build it from source
 
 1. Run `npm install` and `npm run build`.
 2. Open `chrome://extensions`, turn on the developer mode and choose "Load unpacked" with the `dist` folder.
-3. For PDFs on this computer, open the details of the extension and turn on "Allow access to file URLs".
-
-A PDF that is opened in the browser now goes to this viewer. The last button in the toolbar opens it in the viewer of the browser.
 
 ## Sample PDFs
 

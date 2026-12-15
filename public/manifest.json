@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Stickyflow for PDF",
   "short_name": "Stickyflow PDF",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Opens PDFs in a full reader, and the stickyflow figures in them come alive: charts, drawings and 3D scenes.",
   "homepage_url": "https://stickyflow.org/projects/pdf",
   "icons": {
